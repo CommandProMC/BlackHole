@@ -8,7 +8,7 @@
         Title="Confirm" Height="216" Width="454" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" WindowStyle="None" ShowInTaskbar="False" Background="Black" BorderBrush="#555555" BorderThickness="1">
     <Grid RowDefinitions="*, auto">
         <StackPanel Orientation="Vertical" Margin="16" Grid.Row="0">
-            <TextBlock Name="HeaderTextBlock" FontSize="24" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="100"/>
+            <TextBlock Name="HeaderTextBlock" FontSize="28" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="100"/>
             <TextBlock Text="Anything thrown in will be permanently deleted" Foreground="White" FontSize="16" Margin="0,10,0,0"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Grid.Row="1" HorizontalAlignment="Right" Margin="16,0,16,16">

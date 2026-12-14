@@ -1,69 +1,100 @@
 ﻿using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace BlackHole;
-public static class FileIconHelper
+public static partial class FileIconHelper
 {
-    [DllImport("shell32.dll", CharSet = CharSet.Auto)]
-    private static extern IntPtr SHGetFileInfo(
-        string pszPath,
+    [LibraryImport("shell32.dll", EntryPoint = "SHGetFileInfoW")]
+    private static partial IntPtr SHGetFileInfo(
+        [MarshalAs(UnmanagedType.BStr)] string pszPath,
         uint dwFileAttributes,
         ref SHFILEINFO psfi,
         uint cbFileInfo,
         uint uFlags);
 
-    [DllImport("user32.dll", SetLastError = true)]
+    [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DestroyIcon(IntPtr hIcon);
+    private static partial bool DestroyIcon(IntPtr hIcon);
 
-    private const uint SHGFI_ICON = 0x000000100;
-    private const uint SHGFI_LARGEICON = 0x000000000; // 32x32 icon
-    private const uint SHGFI_SMALLICON = 0x000000001; // 16x16 icon
+    [LibraryImport("shell32.dll")]
+    private static partial int SHGetImageList(
+        int iImageList,
+        in Guid riid,
+        out IImageList ppv);
 
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
-    private struct SHFILEINFO
+    private const uint SHGFI_SYSICONINDEX = 0x000004000;
+    private const uint SHGFI_USEFILEATTRIBUTES = 0x000000010;
+    private const uint FILE_ATTRIBUTE_NORMAL = 0x00000080;
+    private const uint ILD_TRANSPARENT = 0x00000001;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    internal unsafe struct SHFILEINFO
     {
         public IntPtr hIcon;
         public int iIcon;
         public uint dwAttributes;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
-        public string szDisplayName;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)]
-        public string szTypeName;
+        public fixed char szDisplayName[260];
+        public fixed char szTypeName[80];
+    }
+
+    [GeneratedComInterface]
+    [Guid("46EB5926-582E-4017-9FDF-E8998DAA0950")]
+    internal partial interface IImageList
+    {
+        [PreserveSig]
+        int Add(IntPtr hbmImage, IntPtr hbmMask, out int pi);
+
+        [PreserveSig]
+        int ReplaceIcon(int i, IntPtr hicon, out int pi);
+
+        [PreserveSig] 
+        int SetOverlayImage(int iImage, int iOverlay);
+
+        [PreserveSig]
+        int Replace(int i, IntPtr hbmImage, IntPtr hbmMask);
+
+        [PreserveSig] 
+        int AddMasked(IntPtr hbmImage, uint crMask, out int pi);
+
+        [PreserveSig]
+        int Draw(IntPtr pimldp);
+
+        [PreserveSig] 
+        int Remove(int i);
+
+        [PreserveSig]
+        int GetIcon(int i, uint flags, out IntPtr picon);
     }
 
     public static ImageSource GetFileIcon(string filePath)
     {
         SHFILEINFO shinfo = new SHFILEINFO();
-        uint flags = SHGFI_ICON | (SHGFI_ICON);
+        uint flags = SHGFI_SYSICONINDEX;
+        uint attributes = 0;
 
-        // Get icon handle
         SHGetFileInfo(filePath, 0, ref shinfo, (uint)Marshal.SizeOf(shinfo), flags);
 
-        if (shinfo.hIcon == IntPtr.Zero)
-            return null;
+        SHGetImageList(0x4, new Guid("46EB5926-582E-4017-9FDF-E8998DAA0950"), out var imageList);
+
+        imageList.GetIcon(shinfo.iIcon, ILD_TRANSPARENT, out var hIcon);
 
         try
         {
-            // Convert Icon Handle to System.Drawing.Icon, then to BitmapSource
-            using (Icon icon = Icon.FromHandle(shinfo.hIcon))
-            {
-                ImageSource imageSource = Imaging.CreateBitmapSourceFromHIcon(
-                    icon.Handle,
-                    Int32Rect.Empty,
-                    BitmapSizeOptions.FromEmptyOptions());
+            ImageSource imageSource = Imaging.CreateBitmapSourceFromHIcon(
+                hIcon,
+                Int32Rect.Empty,
+                BitmapSizeOptions.FromEmptyOptions());
 
-                return imageSource;
-            }
+            return imageSource;
         }
         finally
         {
-            // Always clean up GDI handles to prevent memory leaks
             DestroyIcon(shinfo.hIcon);
         }
     }

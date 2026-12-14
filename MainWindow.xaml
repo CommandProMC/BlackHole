@@ -5,7 +5,10 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:BlackHole"
         mc:Ignorable="d"
-        Title="Black Hole" Height="450" Width="800" Background="Black">
+        Title="Black Hole" Height="450" Width="800" Background="Transparent">
+    <WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="-1" NonClientFrameEdges="Bottom,Left,Right" ResizeBorderThickness="10" UseAeroCaptionButtons="True"/>
+    </WindowChrome.WindowChrome>
     <Window.Resources>
         <Storyboard x:Key="FallInAnimation">
             <DoubleAnimation Storyboard.TargetName="FileIconScaleTransform" Storyboard.TargetProperty="ScaleX" From="1" To="0" Duration="0:0:7">
@@ -19,14 +22,87 @@
                 </DoubleAnimation.EasingFunction>
             </DoubleAnimation>
         </Storyboard>
+        <Style x:Key="CaptionButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="1"/>
+            <Setter x:Name="CaptionButtonWidthSetter" Property="Width" Value="{x:Static SystemParameters.WindowCaptionButtonWidth}"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="true">
+                            <ContentPresenter x:Name="contentPresenter" Focusable="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="#0fffffff"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="#0bffffff"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter Property="TextElement.Foreground" TargetName="contentPresenter" Value="{StaticResource Button.Disabled.Foreground}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CaptionButtonStyleWin10" TargetType="{x:Type Button}">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="1"/>
+            <Setter x:Name="CaptionButtonWidthSetter" Property="Width" Value="{x:Static SystemParameters.WindowCaptionButtonWidth}"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="true">
+                            <ContentPresenter x:Name="contentPresenter" Focusable="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="#19ffffff"/>
+                                <Setter Property="TextElement.Foreground" TargetName="contentPresenter" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="#33ffffff"/>
+                                <Setter Property="TextElement.Foreground" TargetName="contentPresenter" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter Property="TextElement.Foreground" TargetName="contentPresenter" Value="{StaticResource Button.Disabled.Foreground}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
     <Grid Name="RootGrid">
-        <StackPanel Name="LoadingIndicator" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <TextBlock Text="Preparing the black hole..." FontSize="24" FontWeight="SemiBold" Foreground="White"/>
+        <Grid.RowDefinitions>
+            <RowDefinition Name="TitleBarRow" Height="32"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <TextBlock Name="TitleTextBock" Text="Black Hole" Grid.Row="0" Foreground="White" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"/>
+        <Button Style="{DynamicResource CaptionButtonStyle}" Name="InfoButton" ToolTip="About" Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Stretch" Click="InfoButton_Click"/>
+        <Rectangle Grid.Row="1" Fill="Black"/>
+        <StackPanel Name="LoadingIndicator" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="1">
+            <TextBlock Text="Preparing the black hole..." FontSize="28" FontWeight="SemiBold" Foreground="White"/>
             <ProgressBar Background="#555555" BorderThickness="0" Foreground="Orange" IsIndeterminate="True" Height="10" Margin="0,10,0,0"/>
         </StackPanel>
-        <MediaElement Name="BackdropImage" LoadedBehavior="Manual" UnloadedBehavior="Manual" Stretch="Uniform" MediaEnded="BackdropImage_MediaEnded" MediaOpened="BackdropImage_MediaOpened"/>
-        <Grid AllowDrop="True" Drop="Grid_Drop" Background="Transparent">
+        <MediaElement Name="BackdropImage" LoadedBehavior="Manual" UnloadedBehavior="Manual" Stretch="Uniform" Grid.Row="1" MediaEnded="BackdropImage_MediaEnded" MediaOpened="BackdropImage_MediaOpened"/>
+        <Grid AllowDrop="True" Drop="Grid_Drop" Background="Transparent" Grid.Row="1">
             <Grid Name="FileIconContainer" RenderTransformOrigin="0.5,0.5">
                 <Grid.RenderTransform>
                     <TransformGroup>

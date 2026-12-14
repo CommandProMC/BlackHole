@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
@@ -17,15 +17,18 @@
     <PackageProjectUrl>http://github.com/CommandProMC/BlackHole</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>http://github.com/CommandProMC/BlackHole</RepositoryUrl>
-    <AssemblyVersion>1.1.1</AssemblyVersion>
-    <FileVersion>1.1.1</FileVersion>
-    <Version>1.1.1</Version>
+    <AssemblyVersion>1.2.0</AssemblyVersion>
+    <FileVersion>1.2.0</FileVersion>
+    <Version>1.2.0</Version>
     <NeutralLanguage>en-US</NeutralLanguage>
+	<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+	<PublishReadyToRun>True</PublishReadyToRun>
   </PropertyGroup>
 
   <ItemGroup>
     <None Remove="Assets\BlackHole.gif" />
     <None Remove="Assets\BlackHole.png" />
+    <None Remove="THIRD-PARTY-NOTICES.txt" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,6 +38,7 @@
   <ItemGroup>
     <Resource Include="Assets\BlackHole.gif" />
     <Resource Include="Assets\BlackHole.png" />
+    <Resource Include="THIRD-PARTY-NOTICES.txt" />
   </ItemGroup>
 
   <ItemGroup>
